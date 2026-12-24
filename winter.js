@@ -7,6 +7,18 @@ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/429496
 const tex=makeDecor(rand), limited=matchMedia('(prefers-reduced-motion: reduce)')
 const boughs=[],beads=[],spheres=[],snow=[],lights=[],astral=[],dust=[],wishes=[],sparks=[]
 let W,H,C,T,S,dpr,time=0,angle=0,velocity=0,drag=null,snowOn=true,mode=false,morph=0,freeze=0
+// Soft, precomputed music intensity (20 samples per second). Keep playback native on phones.
+const glowCurve=atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcvZLPXyLGbiXhpW1FYa25fUEI6QU5Oa8f//+XGqpF7ZmSPxMiulH1oVkY9SnmjppR/aldGNjJKamlWRDQmGhAKL36klHpjT0I+PUyJyc6zmoR6ntPX0Ov13r+hhGpSPTlimJ6EbVlHNykdMWqFdFxHNSsrKjVtp6iMdF5MPC4uT4mrpJF/bmBTR0x5qamOdmFOPjAoQXF+a1VCMTRPYnit1c+2oIx8b2Vlf6q5qpeEc2NUR0xshHtoV0c6MzM7d9v/6s60nYp8cojF6Ni6n4hzYlJHZ7DVybKbhnNiUl6LoI1zXEg3JxoWS63XwqWLdGNXTmrG///jwKCDa1dQe8zx3r2dgGVOOUuX0MajhWtUQTAoRYCWh3RkVUg9MzM/QTYpHRMscpiNlsDRv6WPemdXSFiLppV9Z1VENikeFxAIAQAAAAAULlqbtqOLd2VVRztBe8riyKiMcltIN0JuhXdhTTwtIBQVWcfu07SZgnJoYnzG+vPXv6ucj4F+rP3//+vWz829pq3p///53MGplYKNzP//5syznpaeoa/X6djAqpiJeWlrl8zUvqaOeWZWTmietKSThHhuZVpZitr03cKoqNf//+vax7vE1c65p5WRuu3z4M+/tsjl5/D///vgx7Gei3l5mbm4qJiIfYWap8Hm6tS7ppOEeXSU2//44tDAsqaZjYiLhnlqWk1COjc8TFxdVU1FRFJfaX2PkIqFgYOQlIyc2/////bk1Ma1qK/AuaCLeGhZS0FFYHJrW0o7OEZQUV1vbFxOQDQoHRQvgb64moJvXk4/OGGwzrmehnFdSz1PiauginZlVkc7PGutuqOMd2NRQTZMhaach3RjVEg8PmqlrpV9aFZIOy9DfJ6VhHRkVUg/OTUxKR8WDwgDBBE/j7+4n4l1Y1NEO0VXVkY4KyI2ZnqAncXr9+LHrZmJjLrt7M+zmoVyY1lmiaO1va+ZhHJhWF9mW0k6LB8TCQAjf8C+pIt1b3+KkLPd4My6pp286ezn////6tW/qpeIh6fNzLWikYJ1aGWR1+vUvKeXkpaUk6e6s5+OfW9iWm2i2O/jy7OeinhpZ3yNhHJjV0tBODZVjaWXg3Jla4SRmrrX0r6tnI2Bd3KDo6yfjXtrW05DT4OvqpJ+bF1TTE+L7///5s66qZ2Uptr47NS+rJyNgHV5jp6lo5eLf3Rob42XhW9bS0I7Mjp/2/XZuZ6GdWhcdcz//+nIqY53aW2i9P/72biaf2dVZ522pY15aFhJOzZXhIdvWUY7Ozw9R1JRRjouJC9SYV6O5v/uz7KZgm9hcaC0oop0YVFFOjU5PTcxLSoqQWl/jKCnnpKFeW9mX1+AssCqjnVeSzowO1JTQzQnGxEIABBixN7GrJOAeXp7m9r/+ujUwrKilJXI/////+3YxLCer+/////mzbWgjJfU///w28axnpCKre7/48SrloNzZGmWxMCkinNeTDwwQW+EdWFOPTAmIi5IVU1ANCkgGBELKG2Rg2xXRDMjFQoEBQQAAAAAAAAAAAAAAAAAAAAAAAA=')
+let warmth=0
+function updateWarmth(dt){
+  let level=0
+  if(!audio.paused&&!audio.ended&&!audio.muted&&audio.readyState>=2){
+    const t=min(audio.currentTime*20,glowCurve.length-1)
+    const k=Math.floor(t),u=t-k
+    level=((1-u)*glowCurve.charCodeAt(k)+u*glowCurve.charCodeAt(min(k+1,glowCurve.length-1)))/255
+  }
+  warmth+=(level-warmth)*(1-Math.exp(-dt*(level>warmth?11:6)))
+}
 const taper=y=>10+.39*y
 const add=(list,y,r,a,data={})=>list.push({y,r,a,phase:rand()*tau,...data})
 // Thirteen staggered branch whorls. Each bough slopes from its own central joint to the tip.
@@ -165,7 +177,7 @@ function pine(){
     if(o.front<-.15)continue
     let q=.68+.3*sin(time*2.2+o.phase)
     c.globalAlpha=alpha*q*min(1,o.front+.47)*.83
-    stamp(o.gold?tex.glow:tex.ice,o.X,o.Y,o.size*13)
+    stamp(o.gold?tex.glow:tex.ice,o.X,o.Y,o.size*(o.gold?13+4.5*warmth:13))
     dot(o.X,o.Y,o.size*(q+.2),o.gold?'#fff1ab':'#edf8ff')
     if(o.size>2.64&&q>.85)stamp(tex.sparkle,o.X,o.Y,37*(q-.72)*3)
   }
@@ -173,13 +185,13 @@ function pine(){
     project(p)
     if(p.front<-.22)continue
     let v=(.82+.17*sin(p.phase+time*2.3))*min(1,p.front+.48)
-    c.globalAlpha=alpha*v*(.51+.42*p.y/510)
+    c.globalAlpha=alpha*v*(.51+.42*p.y/510+.07*warmth)
     if(p.prev&&p.prev.front>-.24){
       c.strokeStyle=p.strand?'#ffae424d':'#ffe586b0'
       c.lineWidth=p.strand?.74:1.12
       c.beginPath();c.moveTo(p.prev.X,p.prev.Y);c.lineTo(p.X,p.Y);c.stroke()
     }
-    stamp(tex.glow,p.X,p.Y,p.size*8.7)
+    stamp(tex.glow,p.X,p.Y,p.size*(8.7+3.4*warmth))
     dot(p.X,p.Y,p.size*(p.front*.17+.86),'#fff3bd')
   }
   c.globalCompositeOperation='source-over'
@@ -199,7 +211,7 @@ function pine(){
   c.globalAlpha=1
 }
 function heart(){
-  const beat=1+.024*sin(time*3.2)
+  const beat=1+.018*sin(time*3.2)+.012*warmth
   c.globalCompositeOperation='lighter'
   for(const o of wishes){
     const j=clamp(0,1,morph*1.25-.25*(o.phase/tau)), f=j*j*(3-2*j)
@@ -223,10 +235,10 @@ function glints(){
     if(o.size>1.45)stamp(tex.sparkle,x,y,6+t*13)
     else{stamp(tex.glow,x,y,10*o.size);dot(x,y,o.size,'#ffdb77')}
   }
-  c.globalAlpha=.76+.14*sin(time*2)
-  stamp(tex.glow,0,0,223)
+  c.globalAlpha=.76+.14*sin(time*2)+.09*warmth
+  stamp(tex.glow,0,0,223+72*warmth)
   c.globalAlpha=1;c.globalCompositeOperation='source-over'
-  const starSize=169+5*sin(time*2)
+  const starSize=169+5*sin(time*2)+6*warmth
   stamp(tex.star,0,0,starSize)
   stamp(tex.sparkle,-12,-10,27+11*sin(time*3))
 }
@@ -246,6 +258,8 @@ function flash(x,y,n=26){
 }
 function render(dt){
   const steady=limited.matches
+  if(steady)warmth=0
+  else updateWarmth(dt)
   time+=steady?0:dt
   if(!drag&&!steady){
     angle+=velocity*dt
