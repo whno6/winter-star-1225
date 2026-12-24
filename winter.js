@@ -8,7 +8,7 @@ const tex=makeDecor(rand), limited=matchMedia('(prefers-reduced-motion: reduce)'
 const boughs=[],beads=[],spheres=[],snow=[],lights=[],astral=[],dust=[],wishes=[],sparks=[]
 let W,H,C,T,S,dpr,time=0,angle=0,velocity=0,drag=null,snowOn=true,mode=false,morph=0,freeze=0
 // Soft, precomputed music intensity (20 samples per second). Keep playback native on phones.
-const glowCurve=atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcvZLPXyLGbiXhpW1FYa25fUEI6QU5Oa8f//+XGqpF7ZmSPxMiulH1oVkY9SnmjppR/aldGNjJKamlWRDQmGhAKL36klHpjT0I+PUyJyc6zmoR6ntPX0Ov13r+hhGpSPTlimJ6EbVlHNykdMWqFdFxHNSsrKjVtp6iMdF5MPC4uT4mrpJF/bmBTR0x5qamOdmFOPjAoQXF+a1VCMTRPYnit1c+2oIx8b2Vlf6q5qpeEc2NUR0xshHtoV0c6MzM7d9v/6s60nYp8cojF6Ni6n4hzYlJHZ7DVybKbhnNiUl6LoI1zXEg3JxoWS63XwqWLdGNXTmrG///jwKCDa1dQe8zx3r2dgGVOOUuX0MajhWtUQTAoRYCWh3RkVUg9MzM/QTYpHRMscpiNlsDRv6WPemdXSFiLppV9Z1VENikeFxAIAQAAAAAULlqbtqOLd2VVRztBe8riyKiMcltIN0JuhXdhTTwtIBQVWcfu07SZgnJoYnzG+vPXv6ucj4F+rP3//+vWz829pq3p///53MGplYKNzP//5syznpaeoa/X6djAqpiJeWlrl8zUvqaOeWZWTmietKSThHhuZVpZitr03cKoqNf//+vax7vE1c65p5WRuu3z4M+/tsjl5/D///vgx7Gei3l5mbm4qJiIfYWap8Hm6tS7ppOEeXSU2//44tDAsqaZjYiLhnlqWk1COjc8TFxdVU1FRFJfaX2PkIqFgYOQlIyc2/////bk1Ma1qK/AuaCLeGhZS0FFYHJrW0o7OEZQUV1vbFxOQDQoHRQvgb64moJvXk4/OGGwzrmehnFdSz1PiauginZlVkc7PGutuqOMd2NRQTZMhaach3RjVEg8PmqlrpV9aFZIOy9DfJ6VhHRkVUg/OTUxKR8WDwgDBBE/j7+4n4l1Y1NEO0VXVkY4KyI2ZnqAncXr9+LHrZmJjLrt7M+zmoVyY1lmiaO1va+ZhHJhWF9mW0k6LB8TCQAjf8C+pIt1b3+KkLPd4My6pp286ezn////6tW/qpeIh6fNzLWikYJ1aGWR1+vUvKeXkpaUk6e6s5+OfW9iWm2i2O/jy7OeinhpZ3yNhHJjV0tBODZVjaWXg3Jla4SRmrrX0r6tnI2Bd3KDo6yfjXtrW05DT4OvqpJ+bF1TTE+L7///5s66qZ2Uptr47NS+rJyNgHV5jp6lo5eLf3Rob42XhW9bS0I7Mjp/2/XZuZ6GdWhcdcz//+nIqY53aW2i9P/72biaf2dVZ522pY15aFhJOzZXhIdvWUY7Ozw9R1JRRjouJC9SYV6O5v/uz7KZgm9hcaC0oop0YVFFOjU5PTcxLSoqQWl/jKCnnpKFeW9mX1+AssCqjnVeSzowO1JTQzQnGxEIABBixN7GrJOAeXp7m9r/+ujUwrKilJXI/////+3YxLCer+/////mzbWgjJfU///w28axnpCKre7/48SrloNzZGmWxMCkinNeTDwwQW+EdWFOPTAmIi5IVU1ANCkgGBELKG2Rg2xXRDMjFQoEBQQAAAAAAAAAAAAAAAAAAAAAAAA=')
+const glowCurve=atob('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')
 let warmth=0
 function updateWarmth(dt){
   let level=0
@@ -348,7 +348,24 @@ cv.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){angle+=(e.key==='ArrowLeft'?-.28:.28);requestFrame()}
   else if(e.key==='Enter'||e.key===' '){e.preventDefault();transform()}
 })
-$('star').onclick=$('back').onclick=transform
+// Some mobile browsers omit click after a horizontal swipe. Handle the tap once.
+const star=$('star')
+let touchStart=null, lastStarTap=-Infinity
+star.onpointerdown=e=>{
+  if(e.isPrimary&&e.pointerType==='touch')touchStart={id:e.pointerId,x:e.clientX,y:e.clientY}
+}
+star.onpointercancel=()=>{touchStart=null}
+star.onpointerup=e=>{
+  if(!touchStart||touchStart.id!==e.pointerId)return
+  const start=touchStart
+  touchStart=null
+  lastStarTap=performance.now()
+  if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<14)transform()
+}
+star.onclick=e=>{
+  if(e.detail===0||performance.now()-lastStarTap>600)transform()
+}
+$('back').onclick=transform
 $('open').onclick=openLetter
 $('close').onclick=()=>$('letter').close()
 $('letter').onclick=e=>{if(e.target===$('letter'))$('letter').close()}
